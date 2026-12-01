@@ -14,7 +14,7 @@ concurrency:
 
 jobs:
   fuzz:
-    name: Nightly fuzz (Go 1.25.x)
+    name: Nightly fuzz (Go 1.27.x)
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

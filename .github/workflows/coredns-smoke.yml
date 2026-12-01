@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   smoke:
-    name: Build CoreDNS + Plugin Smoke (Go 1.25.x)
+    name: Build CoreDNS + Plugin Smoke (Go 1.27.x)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
