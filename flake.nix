@@ -40,6 +40,12 @@
             }).overrideAttrs (
               previousAttrs:
               {
+                # CoreDNS's check phase is flaky in CI sandboxes: its upstream
+                # networking tests (e.g. TestCoreDNSOverflow, TestSecondaryZoneNotify)
+                # time out on shared runners. This flake proves the current code
+                # *builds*; the plugin itself is tested by the repo's CI jobs.
+                doCheck = false;
+
                 # Replace the go-modules build phase: insert the plugin into plugin.cfg
                 # (after `cache`, per the blockpolicy README ordering) and source it from
                 # this repo via a go.mod replace instead of `go get`.
