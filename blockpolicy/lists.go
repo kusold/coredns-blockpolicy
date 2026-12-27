@@ -5,17 +5,18 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net"
 	"net/http"
 	"net/url"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
 
 	blockyparsers "github.com/0xERR0R/blocky/lists/parsers"
-	blockytrie "github.com/0xERR0R/blocky/trie"
 	"golang.org/x/sync/errgroup"
 )
 
@@ -341,10 +342,7 @@ func (e *entryBuilder) merge(other *entryBuilder) {
 }
 
 func (e *entryBuilder) toMatcherSet() matcherSet {
-	wildcardTrie := blockytrie.NewTrie(blockytrie.SplitTLD)
-	for entry := range e.wildcard {
-		wildcardTrie.Insert(entry)
-	}
+	wildcardCache := newWildcardMatcher(slices.Sorted(maps.Keys(e.wildcard))...)
 
 	patterns := make([]string, 0, len(e.regex))
 	for pattern := range e.regex {
@@ -359,7 +357,7 @@ func (e *entryBuilder) toMatcherSet() matcherSet {
 
 	return matcherSet{
 		exact:    e.exact,
-		wildcard: wildcardTrie,
+		wildcard: wildcardCache,
 		regex:    compiled,
 		ips:      e.ips,
 	}

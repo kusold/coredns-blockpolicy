@@ -3,7 +3,7 @@ package blockpolicy
 import (
 	"regexp"
 
-	blockytrie "github.com/0xERR0R/blocky/trie"
+	stringcache "github.com/0xERR0R/blocky/cache/stringcache"
 )
 
 type decisionAction string
@@ -88,9 +88,33 @@ func (e *Engine) blockDecision(reason string, qtype QueryType) Decision {
 	}
 }
 
+// Wildcard entries are stored in blocky's stringcache (the package blocky itself
+// uses for wildcard block rules since v0.36, where its trie package was removed).
+// Entries follow blocky's "*.example.com" rule format; a query matches when it is
+// the wildcard's base domain or any of its subdomains.
+const (
+	wildcardGroup  = "blockpolicy"
+	wildcardFormat = "*."
+)
+
+var wildcardGroups = []string{wildcardGroup}
+
+// newWildcardMatcher builds a matcher over bare domain suffixes ("example.com"),
+// the same shape the removed blocky/trie package accepted via Insert.
+func newWildcardMatcher(domains ...string) *stringcache.InMemoryGroupedCache {
+	cache := stringcache.NewInMemoryGroupedWildcardCache()
+	factory := cache.Refresh(wildcardGroup)
+	for _, domain := range domains {
+		factory.AddEntry(wildcardFormat + domain)
+	}
+	factory.Finish()
+
+	return cache
+}
+
 type matcherSet struct {
 	exact    map[string]struct{}
-	wildcard *blockytrie.Trie
+	wildcard *stringcache.InMemoryGroupedCache
 	regex    []*regexp.Regexp
 	ips      map[string]struct{}
 }
@@ -101,8 +125,8 @@ func (s matcherSet) matches(name string) bool {
 			return true
 		}
 	}
-	if s.wildcard != nil && !s.wildcard.IsEmpty() {
-		if _, matched := s.wildcard.HasParentOf(name); matched {
+	if s.wildcard != nil && s.wildcard.ElementCount(wildcardGroup) > 0 {
+		if len(s.wildcard.Contains(name, wildcardGroups)) > 0 {
 			return true
 		}
 	}
