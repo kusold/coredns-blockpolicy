@@ -3,8 +3,6 @@ package blockpolicy
 import (
 	"regexp"
 	"testing"
-
-	blockytrie "github.com/0xERR0R/blocky/trie"
 )
 
 func TestEngineAllowlistPrecedence(t *testing.T) {
@@ -76,8 +74,7 @@ func TestEnginePassThroughWhenNotListed(t *testing.T) {
 func TestEngineWildcardBlocksDomainAndSubdomain(t *testing.T) {
 	t.Parallel()
 
-	wildcard := blockytrie.NewTrie(blockytrie.SplitTLD)
-	wildcard.Insert("blocked.example")
+	wildcard := newWildcardMatcher("blocked.example")
 
 	e := NewEngineWithMatchers(modeZeroIP, matcherSet{}, matcherSet{wildcard: wildcard})
 
