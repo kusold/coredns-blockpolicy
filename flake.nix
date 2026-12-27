@@ -36,7 +36,7 @@
               externalPlugins = [ ];
               # Hash of the vendored coredns+blockpolicy modules. When dependencies
               # change, `nix build` prints the correct value on mismatch.
-              vendorHash = "sha256-07cxTJxhMGYuRZtA5SsENrjXEoOr9qbWxfVkLGcoNGk=";
+              vendorHash = "sha256-tH59VupUnHRZSIiH/0U4LIzJgm/Z6O5EGEFsbB/T7CU=";
             }).overrideAttrs (
               previousAttrs:
               {
